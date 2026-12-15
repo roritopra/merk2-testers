@@ -313,5 +313,14 @@
     "locale": "es-CO",
     "geo": [4.711, -74.0721],
     "device": {"simulator": "iPad Pro 13-inch (M5)", "ios": 26, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-duo",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPhone Duo con iOS 27 (pantalla plegable con barra lateral de cámara).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en el iPhone Duo, sobre todo controles tapados por la barra lateral o el recorte de pantalla.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPhone Duo", "ios": 27, "text_size": "large", "theme": "light"}
   }
 ]

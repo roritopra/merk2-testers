@@ -40,7 +40,9 @@ Prioriza problemas visuales y de usabilidad específicos de este dispositivo:
 texto cortado o que se sale, botones tapados por el notch/isla/barra de gestos o
 el teclado, contenido bajo la barra de pestañas, hojas/menús mal alineados,
 layout estirado o desaprovechado en tablet o plegable, elementos fuera de
-pantalla, contraste o solapamientos. Si algo se ve bien, dilo brevemente.
+pantalla, contraste o solapamientos. En iPhone Duo revisa además que los
+controles de los bordes no queden bajo la barra lateral de la cámara ni
+cortados por el recorte de la pantalla. Si algo se ve bien, dilo brevemente.
 Presupuesto: unas 60 acciones; no hace falta agotar cada pantalla.
 
 ## Informe final
