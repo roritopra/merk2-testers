@@ -12,6 +12,58 @@ echo "Framework: $FW"
 q() { "$@" >>"$LOG" 2>&1; }
 fail() { echo "::error::iOS build failed ($FW): see the encrypted build log"; exit 1; }
 npm_install() { [ -f package.json ] && { q npm ci || q npm install; }; return 0; }
+patch_expo_modules_jsi() {
+  local f=node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift
+  [ -f "$f" ] || return 0
+  grep -q 'try encode(JavaScriptValue.Slot(slot), runtime)' "$f" || return 0
+  python3 - "$f" >>"$LOG" 2>&1 <<'PY' || true
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = """  try withUnsafeTemporaryAllocation(of: facebook.jsi.Value.self, capacity: 1) { buffer in
+    // The isolated closure below runs synchronously on this thread.
+    nonisolated(unsafe) let slot = buffer.baseAddress!
+    expo.emplaceUndefined(slot)
+    defer {
+      expo.destroyValues(slot, 1)
+    }
+    // The runtime can't be deallocated during a call on its JavaScript thread, so it's borrowed without
+    // a retain.
+    try runtime._withUnsafeGuaranteedRef { runtime in
+      try JavaScriptActor.assumeIsolated {
+        try encode(JavaScriptValue.Slot(slot), runtime)
+      }
+    }
+    body(slot.pointee)
+  }
+"""
+new = """  try withUnsafeTemporaryAllocation(of: facebook.jsi.Value.self, capacity: 1) { buffer in
+    let slot = buffer.baseAddress!
+    // Pass the address as a plain integer so the isolated closure doesn't capture a non-Sendable pointer.
+    // The isolated closure below runs synchronously on this thread.
+    let slotAddress = UInt(bitPattern: slot)
+    expo.emplaceUndefined(slot)
+    defer {
+      expo.destroyValues(slot, 1)
+    }
+    // The runtime can't be deallocated during a call on its JavaScript thread, so it's borrowed without
+    // a retain.
+    try runtime._withUnsafeGuaranteedRef { runtime in
+      try JavaScriptActor.assumeIsolated {
+        let slot = UnsafeMutablePointer<facebook.jsi.Value>(bitPattern: slotAddress)!
+        try encode(JavaScriptValue.Slot(slot), runtime)
+      }
+    }
+    body(slot.pointee)
+  }
+"""
+if old in s:
+    p.write_text(s.replace(old, new, 1))
+    print("Patched expo-modules-jsi for Xcode 26.2+")
+else:
+    print("expo-modules-jsi patch did not match; leaving file untouched")
+PY
+}
 # xcodebuild for the Simulator, arm64 only (hosted Macs are Apple Silicon: twice
 # as fast, and no Swift compiler crash on x86_64 slices of some pods)
 xcbuild() {  # $1 = folder holding the .xcworkspace / .xcodeproj
@@ -42,7 +94,11 @@ else build_args || exit 1; case "$FW" in
     q flutter pub get && q flutter build ios --simulator --debug ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
     OUT=$(find build/ios/iphonesimulator -maxdepth 1 -name '*.app' | head -1) ;;
   expo)
-    npm_install; q env CI=1 npx expo prebuild --platform ios --no-install || fail
+    npm_install
+    # Workaround expo-modules-jsi 58.0.x on Xcode 26.2+ (Swift 6.2):
+    # https://github.com/expo/expo/issues/52754 (JavaScriptObject.swift: sending 'slot' risks causing data races)
+    patch_expo_modules_jsi
+    q env CI=1 npx expo prebuild --platform ios --no-install || fail
     (cd ios && q pod install) || true; xcbuild ios ;;
   react-native)
     npm_install; (cd ios && q pod install) || true; xcbuild ios ;;
