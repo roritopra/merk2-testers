@@ -411,7 +411,17 @@ jobs:
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - name: Tools (AXe, Pillow, Claude Code)
         run: |
-          brew install -q cameroncooke/axe/axe
+          # Pin AXe 2.2.0: 2.3.0 refuses taps on iOS 26.2 simulators ("The input was refused. No input was sent.")
+          mkdir -p "$RUNNER_TEMP/axe" "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/axe.tgz" https://github.com/cameroncooke/AXe/releases/download/v2.2.0/AXe-macOS-homebrew-v2.2.0.tar.gz
+          tar xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe"
+          codesign --force --sign - --timestamp=none \
+            "$RUNNER_TEMP/axe/Frameworks/FBControlCore.framework" \
+            "$RUNNER_TEMP/axe/Frameworks/FBSimulatorControl.framework" \
+            "$RUNNER_TEMP/axe/axe"
+          printf '#!/bin/sh\nexec "%s/axe" "$@"\n' "$RUNNER_TEMP/axe" > "$RUNNER_TEMP/bin/axe"
+          chmod +x "$RUNNER_TEMP/bin/axe"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           python3 -m pip install -q --break-system-packages pillow
           npm install -g --silent @anthropic-ai/claude-code
 
