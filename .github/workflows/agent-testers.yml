@@ -163,6 +163,10 @@ jobs:
           BUILD_ARGS_SECRET: ${{ secrets.BUILD_ARGS }}
           ARTIFACT: ${{ inputs.apk_path }}
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_QA_EMAIL: ${{ secrets.QA_TEST_EMAIL }}
+          EXPO_PUBLIC_QA_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
         run: bash scripts/build/android.sh "$APP_DIR" "$FRAMEWORK"
       # Public: which source was built and the hash of the APK, nothing from inside it
       - name: What was built
@@ -227,6 +231,10 @@ jobs:
           ARTIFACT: ${{ inputs.ios_app_path }}
           IOS_SCHEME: ${{ vars.IOS_SCHEME }}   # optional repo variable, for projects with several schemes
           FRAMEWORK: ${{ inputs.framework }}   # through env, like the others: ${{ }} in run: is shell
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_QA_EMAIL: ${{ secrets.QA_TEST_EMAIL }}
+          EXPO_PUBLIC_QA_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
         run: bash scripts/build/ios.sh "$APP_DIR" "$FRAMEWORK"
       - name: Encrypt .app
         env: { ARTIFACT_PASSPHRASE: "${{ secrets.ARTIFACT_PASSPHRASE }}" }

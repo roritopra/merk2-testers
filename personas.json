@@ -214,5 +214,104 @@
     "locale": "en-IN",
     "geo": [12.9716, 77.5946],
     "device": {"name": "Galaxy S24, Chrome (Chromium)", "emulate": "Galaxy S24", "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "merk2-a10",
+    "platform": "android",
+    "profile": "Persona de QA visual de merk2 en un teléfono Android viejo y pequeño.",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"name": "Nexus 5X, Android 10", "profile": "Nexus 5X", "android_api": 29, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "merk2-a14",
+    "platform": "android",
+    "profile": "Persona de QA visual de merk2 en un Pixel 7 con Android 14.",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "merk2-a15",
+    "platform": "android",
+    "profile": "Persona de QA visual de merk2 en un Pixel 8 con Android 15.",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"name": "Pixel 8, Android 15", "profile": "pixel_8", "android_api": 35, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "merk2-atab",
+    "platform": "android",
+    "profile": "Persona de QA visual de merk2 en una tablet Android.",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en pantalla grande.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"name": "Pixel Tablet, Android 14", "profile": "pixel_tablet", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "merk2-afold",
+    "platform": "android",
+    "profile": "Persona de QA visual de merk2 en un plegable Android.",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este plegable.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"name": "Pixel Fold, Android 14", "profile": "pixel_fold", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  },
+  {
+    "id": "merk2-i18se",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPhone SE con iOS 18 (sin Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-i18promax",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPhone 16 Pro Max con iOS 18 (sin Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPhone 16 Pro Max", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-i18air",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPad Air con iOS 18 (sin Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en tablet.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPad Air 11-inch (M2)", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-i18mini",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPad mini con iOS 18 (sin Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en tablet pequeña.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPad mini (A17 Pro)", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-i26pro",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPhone 17 Pro con iOS 26 (Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en este dispositivo.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPhone 17 Pro", "ios": 26, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "merk2-i26ipad",
+    "platform": "ios",
+    "profile": "Persona de QA visual de merk2 en un iPad Pro con iOS 26 (Liquid Glass).",
+    "goal": "Recorrer las pantallas principales de merk2 (Inicio, Listas, Resumen, Ajustes, detalle de lista y la mora) y reportar problemas de layout en tablet.",
+    "locale": "es-CO",
+    "geo": [4.711, -74.0721],
+    "device": {"simulator": "iPad Pro 13-inch (M5)", "ios": 26, "text_size": "large", "theme": "light"}
   }
 ]
