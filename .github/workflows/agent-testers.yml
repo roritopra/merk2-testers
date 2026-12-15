@@ -197,7 +197,7 @@ jobs:
   build-ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -390,7 +390,8 @@ jobs:
 
   ios:
     needs: [plan, build-ios]
-    runs-on: macos-15
+    # iOS 18 simulator runtimes live on macos-15; iOS 26 personas use macos-26 (newer pool).
+    runs-on: ${{ fromJSON(matrix.ios) >= 26 && 'macos-26' || 'macos-15' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
