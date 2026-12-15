@@ -197,7 +197,8 @@ jobs:
   build-ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
-    runs-on: macos-15
+    # Intel pool has capacity while arm64 macOS runners are saturated.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -390,7 +391,7 @@ jobs:
 
   ios:
     needs: [plan, build-ios]
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 120
     strategy:
       fail-fast: false

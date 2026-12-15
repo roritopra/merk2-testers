@@ -77,9 +77,11 @@ d=json.load(sys.stdin);d=d.get('workspace') or d.get('project');sc=d['schemes']
 base=os.path.splitext(os.path.basename(sys.argv[1]))[0]
 print(base if base in sc else sc[0])" "$c")}
   echo "Scheme: $s"
+  local host_excl=x86_64
+  [ "$(uname -m)" = "arm64" ] || host_excl=arm64
   q xcodebuild "$@" -scheme "$s" -configuration "${IOS_CONFIGURATION:-Release}" -sdk iphonesimulator \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-    EXCLUDED_ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} build || fail
+    EXCLUDED_ARCHS="$host_excl" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} build || fail
   OUT=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -path '*iphonesimulator/*.app' -not -name '*Tests*' | head -1)
 }
 
