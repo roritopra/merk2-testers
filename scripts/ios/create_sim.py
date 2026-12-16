@@ -14,7 +14,11 @@ rts = sorted((r for r in d["runtimes"] if r.get("isAvailable") and ".SimRuntime.
              key=lambda r: [int(x) for x in r["version"].split(".")])
 if not rts:
     sys.exit("No iOS runtime on this Mac")
-rt = ([r for r in rts if r["version"].split(".")[0] == str(major)] or rts)[-1]
+candidates = [r for r in rts if r["version"].split(".")[0] == str(major)] or rts
+def supports(rt, name):
+    types = rt.get("supportedDeviceTypes")
+    return types is None or any(t.get("name") == name for t in types)
+rt = next((r for r in reversed(candidates) if supports(r, wanted)), candidates[-1])
 types = {t["name"]: t for t in rt.get("supportedDeviceTypes") or d["devicetypes"]}
 model = wanted if wanted in types else [n for n in types if n.startswith("iPad" if wanted.startswith("iPad") else "iPhone")][-1]
 if model != wanted:

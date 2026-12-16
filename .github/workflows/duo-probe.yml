@@ -13,23 +13,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install AXe 2.2.0 and 2.3.0 + Pillow
+      - name: Install AXe 2.3.0 + Pillow
         run: |
           python3 -m pip install -q --break-system-packages pillow
-          for v in 2.2.0 2.3.0; do
-            d="$RUNNER_TEMP/axe$v"
-            mkdir -p "$d"
-            curl -fsSL -o "$RUNNER_TEMP/axe$v.tgz" "https://github.com/cameroncooke/AXe/releases/download/v$v/AXe-macOS-homebrew-v$v.tar.gz"
-            tar xzf "$RUNNER_TEMP/axe$v.tgz" -C "$d"
-            codesign --force --sign - --timestamp=none \
-              "$d/Frameworks/FBControlCore.framework" \
-              "$d/Frameworks/FBSimulatorControl.framework" \
-              "$d/axe" || true
-            printf '#!/bin/sh\nexec "%s/axe" "$@"\n' "$d" > "$RUNNER_TEMP/axe$v.sh"
-            chmod +x "$RUNNER_TEMP/axe$v.sh"
-          done
-          mkdir -p "$RUNNER_TEMP/bin"
-          cp "$RUNNER_TEMP/axe2.2.0.sh" "$RUNNER_TEMP/bin/axe"
+          mkdir -p "$RUNNER_TEMP/axe" "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/axe.tgz" https://github.com/cameroncooke/AXe/releases/download/v2.3.0/AXe-macOS-homebrew-v2.3.0.tar.gz
+          tar xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe"
+          codesign --force --sign - --timestamp=none \
+            "$RUNNER_TEMP/axe/Frameworks/FBControlCore.framework" \
+            "$RUNNER_TEMP/axe/Frameworks/FBSimulatorControl.framework" \
+            "$RUNNER_TEMP/axe/axe" || true
+          printf '#!/bin/sh\nexec "%s/axe" "$@"\n' "$RUNNER_TEMP/axe" > "$RUNNER_TEMP/bin/axe"
+          chmod +x "$RUNNER_TEMP/bin/axe"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Download app artifact
         env:
@@ -44,40 +39,32 @@ jobs:
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           python3 scripts/ios/create_sim.py "iPhone Duo" 27 | tee "$RUNNER_TEMP/sim.env"
-          UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/sim.env" >> "$GITHUB_ENV"
           echo "APP_ID=com.merk2.app" >> "$GITHUB_ENV"
+          UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           APP=$(find app -maxdepth 2 -name '*.app' -type d | head -1)
           xcrun simctl install "$UDID" "$APP"
+          axe hinge set open --udid "$UDID" 2>&1 || true
+          sleep 2
           xcrun simctl launch "$UDID" com.merk2.app
           sleep 10
       - name: Probe screenshots and UI
         run: |
+          echo "DEVICE=$DEVICE"
           mkdir -p results/test
-          echo "== simctl io help =="
-          xcrun simctl io "$UDID" 2>&1 | head -30 || true
-          echo "== axe 2.2.0 displays =="
-          "$RUNNER_TEMP/axe2.2.0.sh" displays --udid "$UDID" 2>&1 || true
-          echo "== axe 2.3.0 displays =="
-          "$RUNNER_TEMP/axe2.3.0.sh" displays --udid "$UDID" 2>&1 || true
-          echo "== simctl screenshot =="
-          xcrun simctl io "$UDID" screenshot --type=png results/test/simctl.png 2>&1; ls -la results/test/simctl.png 2>&1 || true
-          echo "== axe 2.2.0 screenshot =="
-          "$RUNNER_TEMP/axe2.2.0.sh" screenshot --udid "$UDID" --output results/test/axe220.png 2>&1; ls -la results/test/axe220.png 2>&1 || true
-          echo "== axe 2.3.0 screenshot =="
-          "$RUNNER_TEMP/axe2.3.0.sh" screenshot --udid "$UDID" --output results/test/axe230.png 2>&1; ls -la results/test/axe230.png 2>&1 || true
+          echo "== displays =="
+          axe displays --udid "$UDID" 2>&1 || true
+          echo "== hinge =="
+          axe hinge read --udid "$UDID" 2>&1 || true
           echo "== screen.py =="
-          python3 scripts/ios/screen.py results/test 01 2>&1 || true
+          python3 scripts/ios/screen.py results/test 01
           echo "== files =="
           ls -la results/test
-          echo "== gesture tap with axe 2.2.0 =="
+          echo "== gesture tap =="
           bash scripts/ios/gesture.sh tap 200 400 2>&1 || true
-          echo "== gesture tap with axe 2.3.0 =="
-          PATH="$RUNNER_TEMP/axe230-bin:$PATH" true
-          mkdir -p "$RUNNER_TEMP/axe230-bin"; cp "$RUNNER_TEMP/axe2.3.0.sh" "$RUNNER_TEMP/axe230-bin/axe"
-          PATH="$RUNNER_TEMP/axe230-bin:$PATH" bash scripts/ios/gesture.sh tap 200 400 2>&1 || true
+          python3 scripts/ios/screen.py results/test 02
       - name: Encrypt probe results
         if: always()
         run: bash scripts/encrypt_results.sh test

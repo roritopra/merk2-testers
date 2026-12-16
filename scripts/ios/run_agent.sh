@@ -25,6 +25,11 @@ if [ -n "${COLOR_FILTER:-}" ]; then
   A11Y="$A11Y, color filter $COLOR_FILTER (your screenshots show the colors as a person with $COLOR_FILTER sees them: report what can only be told apart by color, not the changed colors themselves)"
 fi
 xcrun simctl location "$UDID" set "$GEO" 2>/dev/null || true
+if [[ "${DEVICE:-}" == *Duo* ]]; then
+  # Open the iPhone Duo so the inner (unfolded) screen is active for the tour.
+  axe hinge set open --udid "$UDID" >/dev/null 2>&1 || true
+  sleep 2
+fi
 APP=$(find app -maxdepth 2 -name '*.app' -type d | head -1)
 xcrun simctl install "$UDID" "$APP" || { echo "install failed"; exit 1; }
 # The bundle id inside the app wins: it often differs from the Android package

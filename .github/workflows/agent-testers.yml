@@ -420,9 +420,11 @@ jobs:
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
       - name: Tools (AXe, Pillow, Claude Code)
         run: |
-          # Pin AXe 2.2.0: 2.3.0 refuses taps on iOS 26.2 simulators ("The input was refused. No input was sent.")
+          # AXe 2.2.0 works on the iOS 18/26 simulators of macOS 15; iOS 27/iPhone Duo simulators need 2.3.0.
+          AXE_VERSION=2.2.0
+          case "$(sw_vers -productVersion)" in 27.*) AXE_VERSION=2.3.0 ;; esac
           mkdir -p "$RUNNER_TEMP/axe" "$RUNNER_TEMP/bin"
-          curl -fsSL -o "$RUNNER_TEMP/axe.tgz" https://github.com/cameroncooke/AXe/releases/download/v2.2.0/AXe-macOS-homebrew-v2.2.0.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/axe.tgz" "https://github.com/cameroncooke/AXe/releases/download/v$AXE_VERSION/AXe-macOS-homebrew-v$AXE_VERSION.tar.gz"
           tar xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axe"
           codesign --force --sign - --timestamp=none \
             "$RUNNER_TEMP/axe/Frameworks/FBControlCore.framework" \
