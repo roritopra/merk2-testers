@@ -36,7 +36,17 @@ def walk(n, acc):
 out, nn = Path(sys.argv[1]), sys.argv[2]
 out.mkdir(parents=True, exist_ok=True)
 raw = out / f"{nn}-raw.png"
-run("xcrun", "simctl", "io", UDID, "screenshot", "--type=png", str(raw))
+# AXe captures the active screen (needed on the dual-screen iPhone Duo, where
+# `simctl io screenshot` writes no file); fall back to simctl on ordinary
+# simulators if AXe screenshot is unavailable.
+shot = subprocess.run(
+    ["axe", "screenshot", "--udid", UDID, "--output", str(raw)],
+    capture_output=True,
+    text=True,
+    timeout=60,
+)
+if shot.returncode != 0 or not raw.exists():
+    run("xcrun", "simctl", "io", UDID, "screenshot", "--type=png", str(raw))
 try:
     tree = json.loads(run("axe", "describe-ui", "--udid", UDID))
 except json.JSONDecodeError:
