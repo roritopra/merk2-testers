@@ -129,7 +129,7 @@ jobs:
           python3 - "$IOS_JSON" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           rows = json.loads(sys.argv[1] or '[]')
-          print('ios_runner=' + ('xcode-27' if any(int(r.get('ios', 18)) >= 27 for r in rows) else 'macos-15-intel'))
+          print('ios_runner=' + ('xcode-27' if any(int(r.get('ios', 18)) >= 27 for r in rows) else 'macos-15'))
           PY
           case "$(printf '%s' "$W" | tr -d ' ,')" in ""|none) ;; *) case "$U" in https://*|http://*) ;; *) echo "::error::web_personas needs web_url (https://...)"; exit 1 ;; esac ;; esac
 
@@ -205,8 +205,8 @@ jobs:
   build-ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
-    # Intel pool has capacity while arm64 macOS runners are saturated; iOS 27/Duo uses xcode-27.
-    runs-on: ${{ needs.plan.outputs.ios_runner || 'macos-15-intel' }}
+    # arm64 macos-15 when available; iOS 27/Duo uses xcode-27.
+    runs-on: ${{ needs.plan.outputs.ios_runner || 'macos-15' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -399,7 +399,7 @@ jobs:
 
   ios:
     needs: [plan, build-ios]
-    runs-on: ${{ fromJSON(matrix.ios) >= 27 && 'xcode-27' || 'macos-15-intel' }}
+    runs-on: ${{ fromJSON(matrix.ios) >= 27 && 'xcode-27' || 'macos-15' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
