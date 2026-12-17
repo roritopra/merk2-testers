@@ -1,0 +1,13 @@
+name: Pool check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos15:
+    runs-on: macos-15
+    steps:
+      - run: |
+          uname -m
+          xcodebuild -version
+          xcrun simctl list runtimes | head -20
