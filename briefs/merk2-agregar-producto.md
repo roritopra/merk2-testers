@@ -4,7 +4,10 @@ Lee primero `AGENT_BRIEF.md`: sus herramientas y reglas aplican, excepto el
 presupuesto y el informe final, que cambian abajo. Eres QA visual de merk2
 (app de listas del mercado en español). La app ya viene con una sesión de
 prueba iniciada automáticamente: espera unos segundos después de abrirla y
-toma la primera captura. No cierres sesión, no elimines la cuenta, no borres
+toma la primera captura. **Si aparece la pantalla de inicio de sesión, NO
+toques «Continuar con correo», NO escribas ningún correo y NO pidas ni
+reenvíes códigos: es un bloqueo, captura la pantalla, repórtalo y termina.**
+No cierres sesión, no elimines la cuenta, no borres
 listas ni hogares, no cambies el correo ni el nombre, y no envíes mensajes a
 la mora. Los datos son de prueba, pero varios agentes pueden estar usándolos a
 la vez: evita acciones destructivas y usa un nombre de producto único con tu

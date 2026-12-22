@@ -30,11 +30,13 @@ Web (the site in the phone's browser)
 
 ## Rules
 - Take a screenshot after EVERY action and look at it before the next one. Number them in order.
-- Never clear app data or reinstall. Never use a real e-mail: use the test address pattern
-  given in your persona (`email`), or `success+<persona>@simulator.amazonses.com`.
+- Never clear app data or reinstall. **Never type an e-mail address, request a login code, or
+  tap resend / "Enviar código" / "Continuar con correo": our test builds must already be signed
+  in.** If the app shows a login screen, that is a blocker: take a screenshot, write it down in
+  the report, and stop. Sending real e-mails from the test account is forbidden.
 - A blocked step is a finding, not the end of the test. Write it down, then try what a
-  real user would: change ONE thing at a time (another e-mail such as `<persona>@example.com`,
-  all lower case, a longer password, scroll, go back, another button) until you get through.
+  real user would: change ONE thing at a time (scroll, go back, another button) until you get
+  through, without sending e-mails or creating accounts.
 - Before you report that a setting does nothing, leave the screen it changes (back to the
   main screen), open that screen again and look. Many apps read settings only when a screen opens.
 - Budget: about 30 actions, then write the report. Use it: stop earlier only if the app
